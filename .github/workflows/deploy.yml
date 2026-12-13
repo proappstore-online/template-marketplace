@@ -21,5 +21,5 @@ concurrency:
 
 jobs:
   deploy:
-    uses: proappstore-online/platform/.github/workflows/app-deploy.yml@app-deploy-v1
+    uses: proappstore-online/workflows/.github/workflows/app-deploy.yml@app-deploy-v1
     secrets: inherit
