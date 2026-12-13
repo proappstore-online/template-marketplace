@@ -12,6 +12,11 @@ lifecycle, pair messaging, reviews after completion, blocks and reports.
 
 Platform conventions, SDK modules and the Application Standard: https://proappstore.online/skills.md
 
+## Before planning a feature
+
+Call `reuse_catalogue` on the ProAppStore MCP server (https://mcp.proappstore.online/mcp). It is one short
+list of the services, components and tested recipes that already exist. Build only what is missing.
+
 ## Layout and extension points
 
 `README.md` describes every file. The knobs are in `web/src/api.ts`: `REQUEST` (the noun
