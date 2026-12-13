@@ -20,7 +20,7 @@ pas create my-market --template template-marketplace
 - `web/src/App.tsx` — hash router; browse and listing detail render without a session, everything else inside `ProShell`.
 - `web/src/pages/` — Browse + Saved, Listing (request, review, message), Requests (mine) + Inbox (owner transitions), Owner dashboard + listing form (photos via `app.storage.uploadUserPublic`, optional geocode), Messages, Settings (block / report).
 - `qa/actions.mjs` — negative tests per scoped action against a real SQLite built from `migrations.json` (`pnpm test`).
-- `.github/workflows/` — keyless deploy (migrations → actions → R2), compliance, CI typecheck.
+- `.github/workflows/` — keyless deploy (migrations → actions → R2, after `pas check`), CI typecheck and build.
 
 ## Extending
 
