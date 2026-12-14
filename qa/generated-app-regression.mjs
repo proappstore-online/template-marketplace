@@ -12,6 +12,12 @@ import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
+// Only the template itself has anything to check here: an app made from it has its own name, icons and text.
+// The placeholder is split because creating an app replaces it in this file too.
+if (JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).name !== 'APP' + 'NAME') {
+  console.log('SKIP  not the template')
+  process.exit(0)
+}
 const fixture = mkdtempSync(join(tmpdir(), 'template-marketplace-generated-'))
 const textExtensions = new Set(['.html', '.js', '.json', '.md', '.mjs', '.ts', '.tsx', '.yaml', '.yml'])
 
