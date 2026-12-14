@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { navigate, useLeaveGuard } from '@proappstore/sdk'
 import { Button, Modal } from '@proappstore/sdk/ui'
 import { app, pub, q, x, images, imageUrl, money, when, MAPS_ENABLED, REQUEST, type Listing, type Review } from '../api'
-import { Empty, Field, Section, Stars, TextArea } from '../components'
+import { Empty, Field, Link, Section, Stars, TextArea } from '../components'
 import { useSaved } from './Browse'
 
 export function ListingPage({ id }: { id: string }) {
@@ -17,6 +18,7 @@ export function ListingPage({ id }: { id: string }) {
   const [flash, setFlash] = useState('')
   const { saved, toggle, signedIn } = useSaved()
   const user = app.auth.user
+  useLeaveGuard((asking && note !== '') || (reviewing && comment !== ''))
 
   async function refresh() {
     const [rows, rv, st] = await Promise.all([
@@ -73,12 +75,12 @@ export function ListingPage({ id }: { id: string }) {
       ) : null}
 
       <div className="mt-6 flex flex-wrap gap-2">
-        {mine ? <Button variant="secondary" onClick={() => { location.hash = `#/mine/${id}/edit` }}>Edit listing</Button> : null}
+        {mine ? <Button variant="secondary" onClick={() => navigate(`/mine/${id}/edit`)}>Edit listing</Button> : null}
         {!mine && signedIn ? <Button onClick={() => setAsking(true)}>{REQUEST.verb}</Button> : null}
-        {!mine && signedIn ? <Button variant="secondary" onClick={() => { location.hash = `#/messages/${id}/${listing.owner_id}` }}>Message owner</Button> : null}
+        {!mine && signedIn ? <Button variant="secondary" onClick={() => navigate(`/messages/${id}/${listing.owner_id}`)}>Message owner</Button> : null}
         {!mine && !signedIn ? <Button onClick={() => app.auth.signIn()}>Sign in to {REQUEST.noun}</Button> : null}
         {reviewable.length ? <Button variant="secondary" onClick={() => setReviewing(true)}>Leave a review</Button> : null}
-        {!mine && signedIn ? <a href="#/settings" className="self-center text-xs text-[var(--muted)] underline-offset-4 hover:underline">Block or report this owner</a> : null}
+        {!mine && signedIn ? <Link href="/settings" className="self-center text-xs text-[var(--muted)] underline-offset-4 hover:underline">Block or report this owner</Link> : null}
       </div>
       {flash ? <p role="status" className="mt-3 text-sm text-[var(--success)]">{flash}</p> : null}
 

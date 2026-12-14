@@ -10,7 +10,7 @@
     "test:rendered": "vitest run src/__tests__/rendered-integration.test.tsx"
   },
   "dependencies": {
-    "@proappstore/sdk": "^1.16.130",
+    "@proappstore/sdk": "^1.16.137",
     "react": "^19.2.5",
     "react-dom": "^19.2.5"
   },

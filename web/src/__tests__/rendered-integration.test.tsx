@@ -68,6 +68,7 @@ vi.mock('../pages/Messages', () => ({
 }))
 vi.mock('../pages/Settings', () => ({ Settings: () => <p data-screen="settings">Settings</p> }))
 
+import { navigate } from '@proappstore/sdk'
 import App from '../App'
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -117,22 +118,21 @@ afterEach(() => {
 
 describe('marketplace rendered integration', () => {
   it('keeps public browse and listing routes available while signed out', async () => {
-    window.location.hash = '#/'
     await mount()
     expect(container.querySelector('[data-screen="browse"]')?.textContent).toBe('Public browse')
 
-    await act(async () => { window.location.hash = '#/l/listing-42' })
+    await act(async () => { navigate('/listing/listing-42') })
     await waitFor(() => expect(container.querySelector('[data-screen="listing"]')?.textContent).toBe('Listing listing-42'))
     expect(container.textContent).not.toContain('Sign in to continue')
   })
 
   it('blocks protected routes and wires the real SDK sign-in control', async () => {
-    window.location.hash = '#/saved'
+    navigate('/saved')
     await mount()
     expect(container.textContent).toContain('Sign in to continue')
     expect(container.querySelector('[data-screen="saved"]')).toBeNull()
 
-    const gateButton = [...container.querySelectorAll('button')].find((button) => button.textContent === 'Sign in with GitHub')
+    const gateButton = [...container.querySelectorAll<HTMLButtonElement>('main button')].find((button) => button.textContent === 'Sign in with GitHub')
     expect(gateButton).toBeDefined()
     await act(async () => { gateButton!.click() })
     expect(fixture.signIn).toHaveBeenCalledWith('github')
@@ -140,7 +140,7 @@ describe('marketplace rendered integration', () => {
 
   it('renders the app-owned signed-in shell with navigation and account controls', async () => {
     setSignedIn()
-    window.location.hash = '#/settings'
+    navigate('/settings')
     await mount()
     await waitFor(() => expect(container.querySelector('[data-screen="settings"]')).not.toBeNull())
 
@@ -160,7 +160,7 @@ describe('marketplace rendered integration', () => {
     await act(async () => { profile.click() })
     expect(container.textContent).toContain('Sign out')
 
-    const browse = container.querySelector('nav[aria-label="Main"] a[href="#/"]') as HTMLAnchorElement
+    const browse = container.querySelector('nav[aria-label="Main"] a[href="/"]') as HTMLAnchorElement
     expect(browse).not.toBeNull()
     await act(async () => { browse.click() })
     await waitFor(() => expect(container.querySelector('[data-screen="browse"]')).not.toBeNull())

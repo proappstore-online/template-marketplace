@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { navigate } from '@proappstore/sdk'
 import { Button } from '@proappstore/sdk/ui'
 import { q, x, when, REQUEST, type Request } from '../api'
-import { Empty, Section, Status } from '../components'
+import { Empty, Link, Section, Status } from '../components'
 
 export function MyRequests() {
   const [rows, setRows] = useState<Request[] | null>(null)
@@ -20,12 +21,12 @@ export function MyRequests() {
         {(rows ?? []).map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--line)] p-3">
             <div>
-              <a href={`#/l/${r.listing_id}`} className="font-semibold text-[var(--ink)] hover:underline">{r.listing_title}</a>
+              <Link href={`/listing/${r.listing_id}`} className="font-semibold text-[var(--ink)] hover:underline">{r.listing_title}</Link>
               <p className="text-xs text-[var(--muted)]">{when(r.created_at)}{r.note ? ` · “${r.note}”` : ''}</p>
             </div>
             <div className="flex items-center gap-2">
               <Status value={r.status} />
-              {r.owner_id ? <Button variant="ghost" size="sm" onClick={() => { location.hash = `#/messages/${r.listing_id}/${r.owner_id}` }}>Message</Button> : null}
+              {r.owner_id ? <Button variant="ghost" size="sm" onClick={() => navigate(`/messages/${r.listing_id}/${r.owner_id}`)}>Message</Button> : null}
               {r.status === 'pending' || r.status === 'accepted' ? <Button variant="danger" size="sm" onClick={() => cancel(r)}>Cancel</Button> : null}
             </div>
           </li>
@@ -54,12 +55,12 @@ export function Inbox() {
         {(rows ?? []).map((r) => (
           <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--line)] p-3">
             <div>
-              <p className="font-semibold text-[var(--ink)]">{r.requester_name || 'Someone'} · <a href={`#/l/${r.listing_id}`} className="hover:underline">{r.listing_title}</a></p>
+              <p className="font-semibold text-[var(--ink)]">{r.requester_name || 'Someone'} · <Link href={`/listing/${r.listing_id}`} className="hover:underline">{r.listing_title}</Link></p>
               <p className="text-xs text-[var(--muted)]">{when(r.created_at)}{r.note ? ` · “${r.note}”` : ''}</p>
             </div>
             <div className="flex items-center gap-2">
               <Status value={r.status} />
-              <Button variant="ghost" size="sm" onClick={() => { location.hash = `#/messages/${r.listing_id}/${r.requester_id}` }}>Message</Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate(`/messages/${r.listing_id}/${r.requester_id}`)}>Message</Button>
               {r.status === 'pending' ? <><Button size="sm" onClick={() => move(r, 'accepted')}>Accept</Button><Button variant="danger" size="sm" onClick={() => move(r, 'declined')}>Decline</Button></> : null}
               {r.status === 'accepted' ? <><Button size="sm" onClick={() => move(r, 'completed')}>Mark completed</Button><Button variant="danger" size="sm" onClick={() => move(r, 'declined')}>Decline</Button></> : null}
             </div>

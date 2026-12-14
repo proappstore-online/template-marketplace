@@ -1,4 +1,4 @@
-import { initPro, preparePhoto } from '@proappstore/sdk'
+import { initPro } from '@proappstore/sdk'
 
 // platform-cookie is the current auth mode (PAS-AUTH-001): the host sets the session
 // cookie and data calls go through /.pas/data on the app's own origin.
@@ -35,7 +35,7 @@ export interface Listing {
   lng: number | null
   price: number | null
   price_unit: string
-  /** JSON array of public storage keys (see uploadPhoto). */
+  /** JSON array of public storage keys (see PhotosInput in Owner.tsx). */
   images: string
   created_at: number
   updated_at: number
@@ -111,13 +111,6 @@ export function images(listing: Pick<Listing, 'images'>): string[] {
 
 export function imageUrl(key: string): string {
   return app.storage.publicUrl(key)
-}
-
-/** Any signed-in user may upload listing photos under their own public prefix. */
-export async function uploadPhoto(file: File): Promise<string> {
-  const photo = await preparePhoto(file)
-  const res = await app.storage.uploadUserPublic(`${crypto.randomUUID()}.jpg`, photo, photo.type)
-  return res.key
 }
 
 export function money(l: Pick<Listing, 'price' | 'price_unit'>): string {

@@ -17,8 +17,8 @@ pas create my-market --template template-marketplace
 - `migrations.json` — `listings`, `favorites`, `requests`, `messages`, `reviews`, `blocks`, `reports`. Additive-only; applied on every deploy before actions register.
 - `mcp.json` — 28 registered actions. Five are **public** catalogue reads (`list_listings`, `search_listings`, `get_listing`, `list_reviews`, `listing_stats`: named columns, literal `LIMIT`, called with `callPublic`); every other statement is scoped to the owner, the requester or the message pair with `:__user_id`, and every state transition is guarded in SQL (`AND status = :from`).
 - `web/src/api.ts` — `initPro` on platform-cookie auth, typed action helpers, and the **extension points**: `REQUEST` (the noun), `CATEGORIES`, `MAPS_ENABLED`.
-- `web/src/App.tsx` — hash router; browse and listing detail render without a session, everything else inside `ProShell`.
-- `web/src/pages/` — Browse + Saved, Listing (request, review, message), Requests (mine) + Inbox (owner transitions), Owner dashboard + listing form (photos via `app.storage.uploadUserPublic`, optional geocode), Messages, Settings (block / report).
+- `web/src/App.tsx` — the screens and their addresses; browse and listing detail open without an account, everything else asks for a sign-in.
+- `web/src/pages/` — Browse + Saved, Listing (request, review, message), Requests (mine) + Inbox (owner transitions), Owner dashboard + listing form (photos with `PhotosInput`, optional geocode), Messages, Settings (block / report).
 - `qa/actions.mjs` — negative tests per scoped action against a real SQLite built from `migrations.json` (`pnpm test`).
 - `.github/workflows/` — keyless deploy (migrations → actions → R2, after `pas check`), CI typecheck and build.
 
@@ -51,9 +51,8 @@ Static audit at the time of staging: `pas check` passes all 20 checks with no wa
 the manifest registers through the platform's own validation (manifest rules, PAS-DATA-011
 public-tool rules, `:__user_id` scoping, schema coherence) and the migrations pass the
 additive-only lint — see `test/template-marketplace.test.ts` in the platform repository.
-The three deviations the base template carries are fixed here: `initPro` sets
-`authMode: 'platform-cookie'` (PAS-AUTH-001), the theme boot script reads `stores-theme`
-(PAS-UI-002), and the viewport allows zoom (PAS-UI-007). Known deviations: none. The
+`initPro` sets `authMode: 'platform-cookie'` (PAS-AUTH-001) and the theme boot script reads
+`stores-theme` (PAS-UI-002). Known deviation: PAS-UI-007, pinch zoom is blocked (see below). The
 live checks (reachability, served manifest, fonts, tracking) run once an app built from
 this template is deployed.
 

@@ -1,8 +1,22 @@
-import type { ReactNode, TextareaHTMLAttributes } from 'react'
+import type { AnchorHTMLAttributes, ReactNode, TextareaHTMLAttributes } from 'react'
+import { navigate, useDocumentTitle } from '@proappstore/sdk'
 import { Card } from '@proappstore/sdk/ui'
 import { images, imageUrl, money, type Listing } from './api'
 
+/** A real link, so it can be copied or opened in a new tab; an ordinary click does not load the page again. */
+export function Link({ href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) {
+  return (
+    <a href={href} {...rest} onClick={(e) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      navigate(href)
+    }} />
+  )
+}
+
+/** A screen: its heading, and its name in the browser tab. */
 export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  useDocumentTitle(`${title} — APPNAME`)
   return (
     <section className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
       <div className="mb-4 flex items-end justify-between gap-4">
@@ -58,7 +72,7 @@ export function ListingCard({ listing, saved, onToggleSave }: { listing: Listing
   const [cover] = images(listing)
   return (
     <Card padding="0">
-      <a href={`#/l/${listing.id}`} className="block">
+      <Link href={`/listing/${listing.id}`} className="block">
         <div className="aspect-[4/3] w-full overflow-hidden rounded-t-[var(--radius)] bg-[var(--paper-deep)]">
           {cover ? <img src={imageUrl(cover)} alt="" className="h-full w-full object-cover" loading="lazy" /> : null}
         </div>
@@ -81,7 +95,7 @@ export function ListingCard({ listing, saved, onToggleSave }: { listing: Listing
           <p className="mt-1 text-sm text-[var(--muted)]">{[listing.category, listing.location].filter(Boolean).join(' · ')}</p>
           <p className="mt-2 text-sm font-semibold text-[var(--ink)]">{money(listing)}</p>
         </div>
-      </a>
+      </Link>
     </Card>
   )
 }

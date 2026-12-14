@@ -17,6 +17,15 @@ Platform conventions, SDK modules and the Application Standard: https://proappst
 Call `reuse_catalogue` on the ProAppStore MCP server (https://mcp.proappstore.online/mcp). It is one short
 list of the services, components and tested recipes that already exist. Build only what is missing.
 
+## Screens
+
+Every screen has its own address. Routing is the SDK's: `useRoute` and `matchRoute` in `web/src/App.tsx`, and `Link`
+(`web/src/components.tsx`) or `navigate` to go somewhere. Do not listen to the address or write to `location` yourself.
+A form that would lose typed text calls `useLeaveGuard`. `PhotosInput` picks photos. `UpdateNotice` stays once, in `App`.
+
+To look at the app signed in as Alice or Bob, on a fresh local database:
+`pnpm build && npx -y -p @proappstore/cli@latest -p miniflare pas preview`
+
 ## Layout and extension points
 
 `README.md` describes every file. The knobs are in `web/src/api.ts`: `REQUEST` (the noun

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { navigate } from '@proappstore/sdk'
 import { Button, Input } from '@proappstore/sdk/ui'
 import { app, pub, q, x, CATEGORIES, type Listing } from '../api'
 import { browseRequestKey, createBrowseRequestGate, mergeListings, type BrowseCriteria, type BrowseCursor } from '../browseRequestState'
@@ -16,7 +17,7 @@ export function useSaved() {
     q<{ listing_id: string }>('list_my_favorite_ids').then((rows) => setSaved(new Set(rows.map((r) => r.listing_id)))).catch(() => {})
   }, [signedIn])
   const toggle = useCallback(async (id: string) => {
-    if (!signedIn) { location.hash = '#/saved'; return }
+    if (!signedIn) { navigate('/saved'); return }
     const has = saved.has(id)
     const next = new Set(saved)
     if (has) next.delete(id); else next.add(id)

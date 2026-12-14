@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Button, Input } from '@proappstore/sdk/ui'
-import { app, q, x, images, imageUrl, uploadPhoto, money, CATEGORIES, MAPS_ENABLED, type Listing } from '../api'
-import { Empty, Field, Section, Status, TextArea } from '../components'
+import { navigate, useLeaveGuard } from '@proappstore/sdk'
+import { Button, Input, PhotosInput } from '@proappstore/sdk/ui'
+import { app, q, x, images, money, CATEGORIES, MAPS_ENABLED, type Listing } from '../api'
+import { Empty, Field, Link, Section, Status, TextArea } from '../components'
 
 export function OwnerDashboard() {
   const [rows, setRows] = useState<Listing[] | null>(null)
@@ -14,18 +15,18 @@ export function OwnerDashboard() {
   }
 
   return (
-    <Section title="My listings" action={<Button onClick={() => { location.hash = '#/mine/new' }}>New listing</Button>}>
+    <Section title="My listings" action={<Button onClick={() => navigate('/mine/new')}>New listing</Button>}>
       {rows && rows.length === 0 ? <Empty title="You have no listings" description="Publish one and it appears in the public catalogue immediately." /> : null}
       <ul className="space-y-3">
         {(rows ?? []).map((l) => (
           <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-sm)] border border-[var(--line)] p-3">
             <div>
-              <a href={`#/l/${l.id}`} className="font-semibold text-[var(--ink)] hover:underline">{l.title}</a>
+              <Link href={`/listing/${l.id}`} className="font-semibold text-[var(--ink)] hover:underline">{l.title}</Link>
               <p className="text-xs text-[var(--muted)]">{[l.category, l.location, money(l)].filter(Boolean).join(' · ')}</p>
             </div>
             <div className="flex items-center gap-2">
               <Status value={l.status} />
-              <Button variant="ghost" size="sm" onClick={() => { location.hash = `#/mine/${l.id}/edit` }}>Edit</Button>
+              <Button variant="ghost" size="sm" onClick={() => navigate(`/mine/${l.id}/edit`)}>Edit</Button>
               {l.status === 'active' ? <Button variant="secondary" size="sm" onClick={() => setStatus(l, 'paused')}>Pause</Button> : null}
               {l.status === 'paused' ? <Button variant="secondary" size="sm" onClick={() => setStatus(l, 'active')}>Activate</Button> : null}
               {l.status !== 'archived' ? <Button variant="danger" size="sm" onClick={() => setStatus(l, 'archived')}>Archive</Button> : null}
@@ -42,31 +43,22 @@ const EMPTY: Draft = { title: '', description: '', category: CATEGORIES[0], loca
 
 export function ListingForm({ id }: { id?: string }) {
   const [draft, setDraft] = useState<Draft>(EMPTY)
+  const [savedPhotos, setSavedPhotos] = useState<string[]>([])
+  const [dirty, setDirty] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }))
+  const set = (patch: Partial<Draft>) => { setDraft((d) => ({ ...d, ...patch })); setDirty(true) }
+  useLeaveGuard(dirty, 'Leave without saving this listing?')
 
   useEffect(() => {
     if (!id) return
     q<Listing>('get_my_listing', { id }).then(([l]) => {
-      if (!l) { location.hash = '#/mine'; return }
+      if (!l) { navigate('/mine'); return }
+      setSavedPhotos(images(l))
       setDraft({ title: l.title, description: l.description, category: l.category, location: l.location, price: l.price === null ? '' : String(l.price), price_unit: l.price_unit, images: images(l) })
     })
   }, [id])
-
-  async function addPhotos(files: FileList | null) {
-    if (!files) return
-    setBusy(true)
-    try {
-      const keys: string[] = []
-      for (const f of Array.from(files).slice(0, 6)) keys.push(await uploadPhoto(f))
-      set({ images: [...draft.images, ...keys].slice(0, 6) })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upload failed')
-    } finally {
-      setBusy(false)
-    }
-  }
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -89,7 +81,10 @@ export function ListingForm({ id }: { id?: string }) {
         ? await x('update_listing', { id, ...params })
         : await x('create_listing', { id: crypto.randomUUID(), owner_name: user.name, ...params })
       if (!changes) throw new Error('Nothing was saved. If you are editing, the listing may not be yours.')
-      location.hash = '#/mine'
+      // Delete removed photos only now that the listing no longer shows them. A key is u/<user id>/<path>.
+      const removed = savedPhotos.filter((key) => !draft.images.includes(key))
+      await Promise.allSettled(removed.map((key) => app.storage.deleteUserPublic(key.split('/').slice(2).join('/'))))
+      navigate('/mine', { force: true }) // Saved, so do not ask.
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not save')
     } finally {
@@ -112,23 +107,11 @@ export function ListingForm({ id }: { id?: string }) {
           <Field label="Price"><Input aria-label="Price" type="number" min={0} step="0.01" value={draft.price} onChange={(e) => set({ price: e.target.value })} /></Field>
           <Field label="Per"><Input aria-label="Price unit" placeholder="night, hour, month, fixed" value={draft.price_unit} onChange={(e) => set({ price_unit: e.target.value })} /></Field>
         </div>
-        <Field label="Photos (up to 6)">
-          <input aria-label="Photos" type="file" accept="image/*" multiple onChange={(e) => addPhotos(e.target.files)} className="block text-sm text-[var(--muted)]" />
-        </Field>
-        {draft.images.length ? (
-          <div className="flex flex-wrap gap-2">
-            {draft.images.map((k) => (
-              <div key={k} className="relative">
-                <img src={imageUrl(k)} alt="" className="h-20 w-28 rounded-[var(--radius-sm)] object-cover" />
-                <button type="button" aria-label="Remove photo" onClick={() => set({ images: draft.images.filter((i) => i !== k) })} className="absolute -right-1 -top-1 rounded-full bg-[var(--paper)] px-1.5 text-xs text-[var(--danger)] shadow">✕</button>
-              </div>
-            ))}
-          </div>
-        ) : null}
+        <PhotosInput app={app} value={draft.images} onChange={(keys) => set({ images: keys })} max={6} onBusyChange={setUploading} />
         {error ? <p role="alert" className="text-sm text-[var(--danger)]">{error}</p> : null}
         <div className="flex gap-2">
-          <Button type="submit" loading={busy}>{id ? 'Save changes' : 'Publish'}</Button>
-          <Button type="button" variant="ghost" onClick={() => { location.hash = '#/mine' }}>Cancel</Button>
+          <Button type="submit" loading={busy} disabled={uploading}>{id ? 'Save changes' : 'Publish'}</Button>
+          <Button type="button" variant="ghost" onClick={() => navigate('/mine')}>Cancel</Button>
         </div>
       </form>
     </Section>

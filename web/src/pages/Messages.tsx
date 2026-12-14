@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Button, Input } from '@proappstore/sdk/ui'
 import { app, pub, q, x, when, type Conversation, type Listing, type Message } from '../api'
-import { Empty, Section } from '../components'
+import { Empty, Link, Section } from '../components'
 
 export function Conversations() {
   const [rows, setRows] = useState<Conversation[] | null>(null)
@@ -12,10 +12,10 @@ export function Conversations() {
       <ul className="space-y-2">
         {(rows ?? []).map((c) => (
           <li key={`${c.listing_id}:${c.other_id}`}>
-            <a href={`#/messages/${c.listing_id}/${c.other_id}`} className="flex items-center justify-between rounded-[var(--radius-sm)] border border-[var(--line)] p-3 hover:bg-[var(--panel)]">
+            <Link href={`/messages/${c.listing_id}/${c.other_id}`} className="flex items-center justify-between rounded-[var(--radius-sm)] border border-[var(--line)] p-3 hover:bg-[var(--panel)]">
               <span><span className="font-semibold text-[var(--ink)]">{c.other_name || 'User'}</span> <span className="text-sm text-[var(--muted)]">· {c.listing_title}</span></span>
               <span className="text-xs text-[var(--muted)]">{when(c.last_at)}</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
@@ -52,7 +52,7 @@ export function Thread({ listingId, otherId }: { listingId: string; otherId: str
 
   const otherName = rows.find((m) => m.sender_id === otherId)?.sender_name ?? (listing?.owner_id === otherId ? listing.owner_name : 'User')
   return (
-    <Section title={otherName || 'Conversation'} action={<a href={`#/l/${listingId}`} className="text-sm text-[var(--accent)] underline-offset-4 hover:underline">{listing?.title ?? 'View listing'}</a>}>
+    <Section title={otherName || 'Conversation'} action={<Link href={`/listing/${listingId}`} className="text-sm text-[var(--accent)] underline-offset-4 hover:underline">{listing?.title ?? 'View listing'}</Link>}>
       <div className="max-h-[60dvh] space-y-2 overflow-y-auto rounded-[var(--radius)] border border-[var(--line)] p-3">
         {rows.length === 0 ? <p className="text-sm text-[var(--muted)]">Say hello.</p> : null}
         {rows.map((m) => (
@@ -68,7 +68,7 @@ export function Thread({ listingId, otherId }: { listingId: string; otherId: str
         <Button type="submit">Send</Button>
       </form>
       {error ? <p role="alert" className="mt-2 text-sm text-[var(--danger)]">{error}</p> : null}
-      <p className="mt-3 text-xs text-[var(--muted)]"><a href="#/settings" className="underline-offset-4 hover:underline">Block or report</a> this person from Settings.</p>
+      <p className="mt-3 text-xs text-[var(--muted)]"><Link href="/settings" className="underline-offset-4 hover:underline">Block or report</Link> this person from Settings.</p>
     </Section>
   )
 }
