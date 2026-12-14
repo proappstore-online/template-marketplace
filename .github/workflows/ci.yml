@@ -19,5 +19,6 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm test
       # By path, so it also works while the package name is a placeholder. The deploy runs `pas check`.
       - run: pnpm --filter ./web build

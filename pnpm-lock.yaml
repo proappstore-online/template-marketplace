@@ -18,8 +18,8 @@ importers:
   web:
     dependencies:
       '@proappstore/sdk':
-        specifier: ^1.16.78
-        version: 1.16.78(react@19.2.7)
+        specifier: ^1.16.130
+        version: 1.16.130(react@19.2.7)
       react:
         specifier: ^19.2.5
         version: 19.2.7
@@ -611,8 +611,8 @@ packages:
   '@oxc-project/types@0.133.0':
     resolution: {integrity: sha512-KzkdCd6Uxqnf6l3HOw1xfatAlUURA0g14cvBYFyJ5SaNOQbOUvBr9PKArcPcrNIeRsBdgcUzOGrhKveVpvOIGA==}
 
-  '@proappstore/sdk@1.16.78':
-    resolution: {integrity: sha512-KWUQTjIpRxADXFGifg5TFzVMJw9PfLCzC58AmKwZSs5eR+tiJQXbLXQI5/pbGn3h15fzPNlLpPGvHgTRVDAa2w==}
+  '@proappstore/sdk@1.16.130':
+    resolution: {integrity: sha512-KwmjddsB3/rxjX5Iro9rSMCsa78J9F/8XjdA0jpZp8w6xB6LOC1KbZhwN5QgYfrYXJyQeY2y3GsfIg3sa290Lw==}
     peerDependencies:
       react: ^18.0.0 || ^19.0.0
     peerDependenciesMeta:
@@ -3134,7 +3134,7 @@ snapshots:
 
   '@oxc-project/types@0.133.0': {}
 
-  '@proappstore/sdk@1.16.78(react@19.2.7)':
+  '@proappstore/sdk@1.16.130(react@19.2.7)':
     optionalDependencies:
       react: 19.2.7
 
@@ -3228,7 +3228,7 @@ snapshots:
     dependencies:
       '@types/estree': 1.0.9
       estree-walker: 2.0.2
-      picomatch: 4.0.4
+      picomatch: 4.0.7
     optionalDependencies:
       rollup: 4.61.1
 

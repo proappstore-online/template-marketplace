@@ -1,4 +1,4 @@
-import { initPro } from '@proappstore/sdk'
+import { initPro, preparePhoto } from '@proappstore/sdk'
 
 // platform-cookie is the current auth mode (PAS-AUTH-001): the host sets the session
 // cookie and data calls go through /.pas/data on the app's own origin.
@@ -115,8 +115,8 @@ export function imageUrl(key: string): string {
 
 /** Any signed-in user may upload listing photos under their own public prefix. */
 export async function uploadPhoto(file: File): Promise<string> {
-  const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
-  const res = await app.storage.uploadUserPublic(`${crypto.randomUUID()}-${safe}`, file, file.type)
+  const photo = await preparePhoto(file)
+  const res = await app.storage.uploadUserPublic(`${crypto.randomUUID()}.jpg`, photo, photo.type)
   return res.key
 }
 

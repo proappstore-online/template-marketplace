@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const workflow = readFileSync(new URL('../.github/workflows/deploy.yml', import.meta.url), 'utf8')
-assert.match(workflow, /uses: proappstore-online\/platform\/\.github\/workflows\/app-deploy\.yml@app-deploy-v1/,
+assert.match(workflow, /uses: proappstore-online\/workflows\/\.github\/workflows\/app-deploy\.yml@app-deploy-v1/,
   'deployment delegates to the canonical guarded pipeline')
 assert.match(workflow, /id-token: write/, 'the keyless pipeline can request OIDC tokens')
 assert.match(workflow, /contents: read/, 'the pipeline can read the app repository')
